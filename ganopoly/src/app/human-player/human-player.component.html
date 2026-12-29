@@ -1,29 +1,29 @@
-<div class="card text-white bg-dark">
-    <div class="card-header">
-        <div class="logo-ganopoly"></div>
+<div class="card text-white bg-dark new-game-card">
+  <div class="card-header">
+    <div class="logo-ganopoly"></div>
+  </div>
+  <div class="card-body">
+    <p class="eyebrow">Ganesh Edition</p>
+    <h5 class="card-title">{{ 'new_game' | t }}</h5>
+    <p class="subtitle">{{ 'select_pawn' | t }}</p>
+    <div class="d-flex justify-content-center pawn-row">
+      <div class="pion" [class.selected]="pawnSelected === Pawn.trident" (click)="setSelectPawn(Pawn.trident)">
+        <div class="trident"></div>
+      </div>
+      <div class="pion" [class.selected]="pawnSelected === Pawn.honey" (click)="setSelectPawn(Pawn.honey)">
+        <div class="honey"></div>
+      </div>
+      <div class="pion" [class.selected]="pawnSelected === Pawn.ax" (click)="setSelectPawn(Pawn.ax)">
+        <div class="ax"></div>
+      </div>
+      <div class="pion" [class.selected]="pawnSelected === Pawn.lotus" (click)="setSelectPawn(Pawn.lotus)">
+        <div class="lotus"></div>
+      </div>
     </div>
-    <div class="card-body">
-        <h5 class="card-title">New Game</h5>
-        <p>
-            Select your pawn
-        </p>
-        <div class="d-flex justify-content-center">
-            <div class="pion" [class.selected]="pawnSelected === Pawn.trident" (click)="setSelectPawn(Pawn.trident)">
-                <div class="trident"></div>
-            </div>
-            <div class="pion" [class.selected]="pawnSelected === Pawn.honey" (click)="setSelectPawn(Pawn.honey)">
-                <div class="honey"></div>
-            </div>
-            <div class="pion" [class.selected]="pawnSelected === Pawn.ax" (click)="setSelectPawn(Pawn.ax)">
-                <div class="ax "></div>
-            </div>
-            <div class="pion" [class.selected]="pawnSelected === Pawn.lotus" (click)="setSelectPawn(Pawn.lotus)">
-                <div class="lotus"></div>
-            </div>
-        </div>
-        <input class="form-control mt-4" type="text " id="playerName " placeholder="Your name " [(ngModel)]="name " (keydown.enter)="go() ">
-    </div>
-    <div class="card-footer d-flex">
-        <button type="button " class="btn btn-danger ms-auto my-2 btn-lg" (click)="go() ">PLAY</button>
-    </div>
+    <label class="name-label" for="playerName">{{ 'your_name' | t }}</label>
+    <input class="form-control mt-2 name-input" type="text" id="playerName" [placeholder]="'your_name' | t" [(ngModel)]="name" (keydown.enter)="go()">
+  </div>
+  <div class="card-footer d-flex">
+    <button type="button" class="btn btn-primary ms-auto my-2 btn-lg play-btn" (click)="go()">{{ 'play' | t }}</button>
+  </div>
 </div>

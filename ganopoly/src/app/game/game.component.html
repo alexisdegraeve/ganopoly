@@ -1,42 +1,36 @@
-<gano-header [isStartGame]="isStartGame " [boardVisible]="boardShow " (rotateEvent)="rotateBoard() " (newGameEvent)="newGame() ">
+<gano-header [isStartGame]="isStartGame" [boardVisible]="boardShow" (rotateEvent)="rotateBoard()" (newGameEvent)="newGame()">
 </gano-header>
 
-<div>
-  <gano-win-lose-card></gano-win-lose-card>
+<ng-container *ngIf="gameStatus$ | async as gameStatus">
+  <div class="endgame-overlay" *ngIf="isStartGame && (gameStatus === 'won' || gameStatus === 'lost')">
+    <gano-win-lose-card [isWin]="gameStatus === 'won'" [isLose]="gameStatus === 'lost'" (playAgain)="newGame()"></gano-win-lose-card>
+  </div>
+</ng-container>
 
+<div class="newplayer mt-2" *ngIf="!isStartGame">
+  <gano-human-player [name]="playerName" (playerChange)="startGame($event)"></gano-human-player>
 </div>
 
-@if (!isStartGame ) {
-  <div class="newplayer mt-2">
-    <gano-human-player [name]="playerName " (playerChange)="startGame($event) "></gano-human-player>
-  </div>
-}
-
-@if (isStartGame ) {
-  <div class="game ">
-    <div class="d-flex flex-wrap ">
-      @if (boardShow ) {
-        <div class="board-parent ">
-          <div class="d-flex flex-wrap justify-content-center ">
-            <div>
-              <gano-board (isLoading)="checkIsLoading($event) " [rotate]="rotation "></gano-board>
-            </div>
-            <div>
-              <gano-gamecontrol></gano-gamecontrol>
-              @if (true ) {
-                <div class="info-players ">
-                  <gano-info-player [player]="playerHuman$" [isHuman]=true></gano-info-player>
-                  <gano-info-player [player]="playerComputer1$"></gano-info-player>
-                  <gano-info-player [player]="playerComputer2$"></gano-info-player>
-                  <gano-info-player [player]="playerComputer3$"></gano-info-player>
-                </div>
-              }
-            </div>
+<div class="game" *ngIf="isStartGame">
+  <div class="d-flex flex-wrap">
+    <div *ngIf="boardShow" class="board-parent">
+      <div class="d-flex flex-wrap justify-content-center game-layout">
+        <div class="board-wrap">
+          <gano-board (isLoadingChange)="checkIsLoading($event)" [rotate]="rotation"></gano-board>
+        </div>
+        <div class="side-panel">
+          <gano-gamecontrol></gano-gamecontrol>
+          <div class="info-players">
+            <gano-info-player [player]="playerHuman$" [isHuman]="true"></gano-info-player>
+            <gano-info-player [player]="playerComputer1$"></gano-info-player>
+            <gano-info-player [player]="playerComputer2$"></gano-info-player>
+            <gano-info-player [player]="playerComputer3$"></gano-info-player>
           </div>
         </div>
-      }
+      </div>
     </div>
   </div>
-}
+</div>
+
 <gano-footer></gano-footer>
-<div [class.overlay]="!(isHumanTurn$ | async)"></div>
+<div [class.overlay]="!(isHumanTurn$ | async) && isStartGame && ((gameStatus$ | async) === 'playing')"></div>

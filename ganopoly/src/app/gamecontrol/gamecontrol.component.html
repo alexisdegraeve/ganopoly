@@ -1,110 +1,91 @@
-@if ((playerToPlay$ | async); as playerToPlay) {
-  <div class="card text-white bg-dark">
-    <div class="card-header" [style.border-left-color]="playerToPlay?.playerColor">
-      <h5>{{ playerToPlay.name | uppercase }}</h5>
-      <span>, it's your turn!</span>
+<div class="card text-white bg-dark gamecontrol-card" *ngIf="(playerToPlay$ | async) as playerToPlay">
+  <div class="card-header" [style.border-left-color]="playerToPlay?.playerColor">
+    <div>
+      <h5 class="player-turn-name">{{ playerToPlay.name | uppercase }}</h5>
+      <span class="turn-sub">{{ 'its_your_turn' | t }}</span>
     </div>
-    <div class="card-body">
-      @if (isStartGame) {
-        <gano-doubledice [showButton]="showButtonRollDice" (finishRollDiceEvent)="finishRollDice()"></gano-doubledice>
-      }
-      @if (playerToPlay.jail) {
-        <div class="d-flex">
-          <button class="btn btn-outline-primary" (click)="jailPay() " [disabled]="playerToPlay.jailDice > 0">Pay 50€</button>
-          @if (hasAnyJailFreeCard) {
-            <button class="btn btn-outline-primary mx-2" (click)="jailCardFree() " [disabled]="playerToPlay.jailDice > 0">Card Free from Jail</button>
+  </div>
+  <div class="card-body">
+
+    <ng-container *ngIf="isStartGame">
+      <gano-doubledice [showButton]="showButtonRollDice" (finishRollDiceEvent)="finishRollDice()"></gano-doubledice>
+    </ng-container>
+
+    <ng-container *ngIf="playerToPlay.jail">
+      <div class="d-flex flex-wrap gap-2 mt-2">
+        <button class="btn btn-outline-primary" (click)="jailPay()" [disabled]="playerToPlay.jailDice > 0">{{ 'pay_50' | t }}</button>
+        <button class="btn btn-outline-primary" (click)="jailCardFree()" [disabled]="playerToPlay.jailDice > 0" *ngIf="hasAnyJailFreeCard">{{ 'card_free_jail' | t }}</button>
+      </div>
+    </ng-container>
+
+    <ng-container *ngIf="cellCase$ | async as cell">
+      <div *ngIf="cell.cardtype === CardType.caisse" class="mt-4">
+        <gano-community-card (communityCardEvent)="communityCardAction($event)"></gano-community-card>
+        <div class="d-flex justify-content-center mt-4">
+          <a class="btn btn-primary" (click)="communityCardPlay()" *ngIf="showCommunityButton">{{ 'ok' | t }}</a>
+        </div>
+      </div>
+
+      <div *ngIf="cell.cardtype === CardType.chance" class="mt-4">
+        <gano-chance-card (chanceCardEvent)="chanceCardAction($event)"></gano-chance-card>
+        <div class="d-flex justify-content-center mt-4">
+          <a class="btn btn-primary" (click)="chanceCardPlay()" *ngIf="showChanceButton">{{ 'ok' | t }}</a>
+        </div>
+      </div>
+
+      <div *ngIf="cell.cardtype === CardType.start" class="mt-4 action-panel">
+        <p class="mb-0">{{ 'you_will_receive_200' | t }}</p>
+        <div class="d-flex justify-content-center mt-3">
+          <a class="btn btn-primary" (click)="startCase()">{{ 'ok' | t }}</a>
+        </div>
+      </div>
+
+      <div *ngIf="cell.cardtype === CardType.taxe || cell.cardtype === CardType.impots || cell.cardtype === CardType.prison || cell.cardtype === CardType.parking || cell.cardtype === CardType.toprison">
+        <div class="cell-zoom">
+          <gano-cell [color]="cell.color" [cardtype]="cell.cardtype" [info]="cell.info" [cardImg]="cell.img" [name]="cell.name" [ville]="cell.ville" [price]="cell.price" [orientation]="cell.orientation" [isCorner]="cell.isCorner">
+          </gano-cell>
+        </div>
+        <div class="d-flex justify-content-center mt-4">
+          @if (cell.cardtype === CardType.impots || cell.cardtype === CardType.taxe) {
+            <a class="btn btn-primary" (click)="PayTaxes()">{{ 'pay' | t }}</a>
+          } @else if (cell.cardtype === CardType.toprison) {
+            <a class="btn btn-primary" (click)="GoToJail()">{{ 'go_to_jail' | t }}</a>
+          } @else {
+            <a class="btn btn-primary" (click)="Ok()">{{ 'ok' | t }}</a>
           }
         </div>
-      }
-      @if (cellCase$ | async; as cell) {
-        @if (cell.cardtype === CardType.caisse) {
-          <div class="mt-4">
-            <gano-community-card (communityCardEvent)="communityCardAction($event)"></gano-community-card>
-            <div class="d-flex justify-content-center mt-4">
-              @if (showCommunityButton) {
-                <a class="btn btn-outline-primary " (click)="communityCardPlay()">OK</a>
-              }
-            </div>
-          </div>
-        }
-        @if (cell.cardtype === CardType.chance) {
-          <div class="mt-4">
-            <gano-chance-card (chanceCardEvent)="chanceCardAction($event)"></gano-chance-card>
-            <div class="d-flex justify-content-center mt-4">
-              @if (showChanceButton) {
-                <a class="btn btn-outline-primary " (click)="chanceCardPlay()">OK</a>
-              }
-            </div>
-          </div>
-        }
-        @if (cell.cardtype === CardType.start) {
-          <div class="mt-4">
-            You will receive +200
-            <div class="d-flex justify-content-center mt-4">
-              <a class="btn btn-outline-primary " (click)="startCase() ">OK</a>
-            </div>
-          </div>
-        }
-        @if (cell.cardtype === CardType.taxe || cell.cardtype === CardType.impots || cell.cardtype === CardType.prison || cell.cardtype === CardType.parking || cell.cardtype === CardType.toprison) {
-          <div>
-            <div class=" cell-zoom ">
-              <gano-cell [color]="cell.color " [cardtype]="cell.cardtype " [info]="cell.info" [cardImg]="cell.img" [name]="cell.name " [ville]="cell.ville " [price]="cell.price " [orientation]="cell.orientation " [isCorner]="cell.isCorner ">
-              </gano-cell>
-            </div>
-            <div class="d-flex justify-content-center mt-4">
-              @if (cell.cardtype === CardType.impots || cell.cardtype === CardType.taxe ) {
-                <a class="btn btn-outline-primary " (click)="PayTaxes() ">Pay</a> } @else if (cell.cardtype === CardType.toprison) {
-                <a class="btn btn-outline-primary " (click)="GoToJail() ">Go To Jail</a> } @else {
-                <a class="btn btn-outline-primary " (click)="Ok() ">OK</a> }
-              </div>
-            </div>
-          }
-          @if (cell.cardtype === CardType.immobilier || cell.cardtype === CardType.eaux || cell.cardtype === CardType.elec || cell.cardtype === CardType.gare) {
-            <div>
-              <div class="d-flex mt-4 justify-content-center">
-                <div class=" cell-zoom ">
-                  <gano-cell [color]="cell.color " [cardtype]="cell.cardtype " [info]="cell.info " [cardImg]="cell.img " [name]="cell.name " [ville]="cell.ville " [price]="cell.price " [orientation]="cell.orientation " [isCorner]="cell.isCorner ">
-                  </gano-cell>
-                </div>
-                @if (card$ | async; as card ) {
-                  <gano-cards [card]="card "></gano-cards>
-                }
-              </div>
-              @if ((isHumanTurn$ | async) ) {
-                <div class="d-flex justify-content-center mt-4 ">
-                  <a class="btn btn-outline-warning me-2 " (click)="skip() ">Skip</a>
-                  <button class="btn btn-primary " (click)="buy()" [disabled]="!canBuy">Buy</button>
-                </div>
-              }
-              <div class="d-flex">
-                @if (canBuyHouseBrown) {
-                  <button class="btn btn-outline-primary d-flex" (click)="BuyHouse('SaddleBrown')"><div class="small-square brown"></div>Buy <i class="mx-2 fa-solid fa-house striped-icon"></i></button>
-                }
-                @if (canBuyHouseCyan) {
-                  <button class="ms-2 btn btn-outline-primary d-flex" (click)="BuyHouse('Cyan')"><div class="small-square cyan"></div>Buy <i class="mx-2 fa-solid fa-house striped-icon"></i></button>
-                }
-                @if (canBuyHousePink) {
-                  <button class="ms-2 btn btn-outline-primary d-flex" (click)="BuyHouse('DeepPink')"><div class="small-square pink"></div>Buy <i class="mx-2 fa-solid fa-house striped-icon"></i></button>
-                }
-                @if (canBuyHouseOrange) {
-                  <button class="ms-2 btn btn-outline-primary d-flex" (click)="BuyHouse('Orange')"><div class="small-square orange"></div>Buy <i class="mx-2 fa-solid fa-house striped-icon"></i></button>
-                }
-                @if (canBuyHouseRed) {
-                  <button class="ms-2 btn btn-outline-primary d-flex" (click)="BuyHouse('Red')"><div class="small-square red"></div>Buy <i class="mx-2 fa-solid fa-house striped-icon"></i></button>
-                }
-                @if (canBuyHouseYellow) {
-                  <button class="ms-2 btn btn-outline-primary d-flex" (click)="BuyHouse('Yellow')"><div class="small-square yellow"></div>Buy <i class="mx-2 fa-solid fa-house striped-icon"></i></button>
-                }
-                @if (canBuyHouseGreen) {
-                  <button class="ms-2 btn btn-outline-primary d-flex" (click)="BuyHouse('Green')"><div class="small-square green"></div>Buy <i class="mx-2 fa-solid fa-house striped-icon"></i></button>
-                }
-                @if (canBuyHouseBlue) {
-                  <button class="ms-2 btn btn-outline-primary d-flex" (click)="BuyHouse('Blue')"><div class="small-square blue"></div>Buy <i class="mx-2 fa-solid fa-house striped-icon"></i></button>
-                }
-              </div>
-            </div>
-          }
-        }
       </div>
-    </div>
-  }
+
+      <div *ngIf="cell.cardtype === CardType.immobilier || cell.cardtype === CardType.eaux || cell.cardtype === CardType.elec || cell.cardtype === CardType.gare">
+        <div class="d-flex mt-4 justify-content-center flex-wrap gap-3">
+          <div class="cell-zoom">
+            <gano-cell [color]="cell.color" [cardtype]="cell.cardtype" [info]="cell.info" [cardImg]="cell.img" [name]="cell.name" [ville]="cell.ville" [price]="cell.price" [orientation]="cell.orientation" [isCorner]="cell.isCorner">
+            </gano-cell>
+          </div>
+          <ng-container *ngIf="card$ | async as card">
+            <gano-cards [card]="card"></gano-cards>
+          </ng-container>
+        </div>
+
+        <ng-container *ngIf="(isHumanTurn$ | async)">
+          <div class="d-flex justify-content-center mt-4 gap-2">
+            <a class="btn btn-outline-warning" (click)="skip()">{{ 'skip' | t }}</a>
+            <button class="btn btn-primary" (click)="buy()" [disabled]="!canBuy">{{ 'buy' | t }}</button>
+          </div>
+        </ng-container>
+
+        <div class="d-flex flex-wrap gap-2 mt-3 house-actions">
+          <button class="btn btn-outline-primary btn-sm d-flex align-items-center gap-2" *ngIf="canBuyHouseBrown" (click)="BuyHouse('SaddleBrown')"><span class="small-square brown"></span>+ <i class="fa-solid fa-house"></i></button>
+          <button class="btn btn-outline-primary btn-sm d-flex align-items-center gap-2" *ngIf="canBuyHouseCyan" (click)="BuyHouse('Cyan')"><span class="small-square cyan"></span>+ <i class="fa-solid fa-house"></i></button>
+          <button class="btn btn-outline-primary btn-sm d-flex align-items-center gap-2" *ngIf="canBuyHousePink" (click)="BuyHouse('DeepPink')"><span class="small-square pink"></span>+ <i class="fa-solid fa-house"></i></button>
+          <button class="btn btn-outline-primary btn-sm d-flex align-items-center gap-2" *ngIf="canBuyHouseOrange" (click)="BuyHouse('Orange')"><span class="small-square orange"></span>+ <i class="fa-solid fa-house"></i></button>
+          <button class="btn btn-outline-primary btn-sm d-flex align-items-center gap-2" *ngIf="canBuyHouseRed" (click)="BuyHouse('Red')"><span class="small-square red"></span>+ <i class="fa-solid fa-house"></i></button>
+          <button class="btn btn-outline-primary btn-sm d-flex align-items-center gap-2" *ngIf="canBuyHouseYellow" (click)="BuyHouse('Yellow')"><span class="small-square yellow"></span>+ <i class="fa-solid fa-house"></i></button>
+          <button class="btn btn-outline-primary btn-sm d-flex align-items-center gap-2" *ngIf="canBuyHouseGreen" (click)="BuyHouse('Green')"><span class="small-square green"></span>+ <i class="fa-solid fa-house"></i></button>
+          <button class="btn btn-outline-primary btn-sm d-flex align-items-center gap-2" *ngIf="canBuyHouseBlue" (click)="BuyHouse('Blue')"><span class="small-square blue"></span>+ <i class="fa-solid fa-house"></i></button>
+        </div>
+      </div>
+    </ng-container>
+
+  </div>
+</div>

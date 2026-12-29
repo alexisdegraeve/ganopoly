@@ -6,7 +6,7 @@ Le projet est une création indépendante, **non affiliée, non approuvée et no
 
 - Joueurs : **1 humain + 3 ordinateurs** (4 joueurs au total).
 - Objectif : accumuler des richesses, acheter des propriétés, construire maisons/hôtels et éviter la faillite. Le dernier joueur solvable gagne.
-- Langue de l'interface : principalement **anglais** (libellés UI), avec du contenu/texte métier en **français** (cartes, noms de rues, commentaires code).
+- Langue de l'interface : **anglais / français** (toggle EN/FR dans le header, via `LanguageService` + pipe `t`). Le contenu des cartes/propriétés reste celui des données JSON.
 
 ## Stack technique
 - **Angular 19** (standalone components, `@angular/router`, RxJS).
@@ -74,6 +74,7 @@ ganopoly/ganopoly/
 - **Prison** : sortie par double, paiement de 50, ou carte "sortie de prison".
 - Cartes Chance/Communauté : effets (gain/perte, déplacement, prison, réparations, etc.).
 - Tours IA joués séquentiellement après le tour humain (overlay bloque l'UI pendant le tour IA).
+- Fin de partie : statut `won/lost` dans `GameService`, écran de fin avec message + action "Rejouer". Faillite simplifiée (solde insuffisant => joueur éliminé).
 
 ## Conventions
 - Préfixe de sélecteur Angular : **`gano-`** (ex. `gano-game`, `gano-board`).

@@ -2,7 +2,7 @@ import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { GameService } from '../services/game.service';
 import { BoardComponent } from "../board/board.component";
 import { CommonModule } from '@angular/common';
-import { BehaviorSubject, Observable, pipe } from 'rxjs';
+import { BehaviorSubject, Observable } from 'rxjs';
 import { map } from 'rxjs/operators';
 import { Card, CardType } from '../models/card';
 import { HumanPlayerComponent } from "../human-player/human-player.component";
@@ -14,7 +14,6 @@ import { FooterComponent } from '../footer/footer.component';
 import { HeaderComponent } from '../header/header.component';
 import { WinLoseCardComponent } from "../win-lose-card/win-lose-card.component";
 
-
 @Component({
   selector: 'gano-game',
   imports: [BoardComponent, FooterComponent, CommonModule, HumanPlayerComponent, InfoPlayerComponent, GamecontrolComponent, HeaderComponent, WinLoseCardComponent],
@@ -24,7 +23,7 @@ import { WinLoseCardComponent } from "../win-lose-card/win-lose-card.component";
 })
 export class GameComponent {
   rotation = 0;
-  mycards$ :Observable<Card[]>;
+  mycards$: Observable<Card[]>;
   bankNoteShow = false;
   cardsShow = false;
   boardShow = true;
@@ -36,6 +35,7 @@ export class GameComponent {
   playerComputer2$: BehaviorSubject<Player>;
   playerComputer3$: BehaviorSubject<Player>;
   isHumanTurn$: BehaviorSubject<boolean>;
+  gameStatus$: Observable<'playing' | 'won' | 'lost'>;
 
   constructor(private gameService: GameService) {
     this.mycards$ = this.getPlayCards();
@@ -44,32 +44,31 @@ export class GameComponent {
     this.playerComputer2$ = this.gameService.PlayerComputer2;
     this.playerComputer3$ = this.gameService.PlayerComputer3;
     this.isHumanTurn$ = this.gameService.isHumanTurn;
+    this.gameStatus$ = this.gameService.GameStatus$;
   }
 
-  checkIsLoading(event: Event) {
-    this.isLoading = false;
+  checkIsLoading(event: boolean) {
+    this.isLoading = event;
   }
 
   startGame(playerChange: {name:string, pawn: Pawn}) {
     this.isStartGame = true;
     this.gameService.startGame(playerChange).subscribe(() => {
       this.gameService.throwDice();
-      //this.gameService.distributeBillets();
-    })
+    });
   }
 
   rotateBoard() {
-    this.rotation = this.rotation <= 360 ? this.rotation + 90 : 0;
+    this.rotation = this.rotation >= 360 ? 90 : this.rotation + 90;
   }
 
   getPlayCards(): Observable<Card[]> {
     return this.gameService.getCards()
-    .pipe(
-      map(cards =>
-        cards
-          .filter(card => card && card.type === CardType.immobilier || card.type === CardType.elec || card.type === CardType.gare || card.type === CardType.eaux )
-      )
-    );
+      .pipe(
+        map(cards =>
+          cards.filter(card => card && (card.type === CardType.immobilier || card.type === CardType.elec || card.type === CardType.gare || card.type === CardType.eaux))
+        )
+      );
   }
 
   newGame() {

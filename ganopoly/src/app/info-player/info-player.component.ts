@@ -1,27 +1,24 @@
-import { Billet } from './../models/billet';
-import { Component, Input, OnInit, ChangeDetectionStrategy } from '@angular/core';
+import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
 import { Player } from '../models/player';
 import { CommonModule } from '@angular/common';
 import { BanknoteComponent } from '../banknote/banknote.component';
 import { CardsComponent } from '../cards/cards.component';
-import { BehaviorSubject, map, Observable } from 'rxjs';
+import { BehaviorSubject, map, Observable, combineLatest } from 'rxjs';
 import { Card } from '../models/card';
 import { GameService } from '../services/game.service';
-import { combineLatest } from 'rxjs';
 import { CommunityCardComponent } from "../community-card/community-card.component";
 import { ChanceCardComponent } from '../chance-card/chance-card.component';
+import { TranslatePipe } from '../pipes/translate.pipe';
 
 @Component({
   selector: 'gano-info-player',
-  imports: [CommonModule, BanknoteComponent, CardsComponent, CommunityCardComponent, ChanceCardComponent],
+  imports: [CommonModule, BanknoteComponent, CardsComponent, CommunityCardComponent, ChanceCardComponent, TranslatePipe],
   templateUrl: './info-player.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './info-player.component.scss'
 })
-export class InfoPlayerComponent implements OnInit {
+export class InfoPlayerComponent {
   private _player: BehaviorSubject<Player> | null = null;
-  // decomposedBillets: { euro: number; quantityUsed: number; color: string }[] = [];
-  // decomposedBillets = this.decomposerMontant(this.player?.value?.solde ?? 0) || [];
 
   billetsDisponibles = [
     { euro: 500, quantity: 2, color: 'orange' },
@@ -46,66 +43,38 @@ export class InfoPlayerComponent implements OnInit {
 
   mycards$: Observable<Card[]> = new Observable<Card[]>();
 
-  constructor(private gameService: GameService) {
-  }
-  ngOnInit(): void {
-    // if (this.player) {
-    //   this.player.subscribe(player => {
-    //     if (player) {
-    //       this.decomposedBillets = this.decomposerMontant(player.solde) || [];
-    //     }
-    //   });
-    // }
-
-  }
-
+  constructor(private gameService: GameService) {}
 
   updateMyCards(value: BehaviorSubject<Player> | null) {
     if (value) {
       this.mycards$ = combineLatest([
         value,
-        this.gameService.getCards() // La liste des cartes
+        this.gameService.getCards()
       ]).pipe(
         map(([player, cards]) =>
-          cards.filter(card =>
-            player.properties.some(p => p.index === card.case)
-          )
+          cards.filter(card => player.properties.some(p => p.index === card.case))
         )
       );
     }
   }
 
   get playerTotal() {
-    // let total = 0;
-    // this.player?.value?.billets.forEach((billet: Billet) => {
-    //   total += (billet.quantity * billet.euro);
-    // });
-    return this.player?.value?.solde; // total;
+    return this.player?.value?.solde;
   }
 
-decomposerMontant(montant: number): { euro: number; quantityUsed: number; color: string }[] | null {
-  let reste = montant;
-
-  // Clone uniquement pour traitement visuel
-  const resultat = this.billetsDisponibles.map(b => ({ ...b, quantityUsed: 0 }));
-
-  // ⚠️ Tri du plus grand au plus petit billet (pas l’inverse)
-  resultat.sort((a, b) => b.euro - a.euro);
-
-  for (const billet of resultat) {
-    if (reste <= 0) break;
-    const utilisables = Math.min(Math.floor(reste / billet.euro), billet.quantity);
-    billet.quantityUsed = utilisables;
-    reste -= utilisables * billet.euro;
+  decomposerMontant(montant: number): { euro: number; quantityUsed: number; color: string }[] | null {
+    let reste = montant;
+    const resultat = this.billetsDisponibles.map(b => ({ ...b, quantityUsed: 0 }));
+    resultat.sort((a, b) => b.euro - a.euro);
+    for (const billet of resultat) {
+      if (reste <= 0) break;
+      const utilisables = Math.min(Math.floor(reste / billet.euro), billet.quantity);
+      billet.quantityUsed = utilisables;
+      reste -= utilisables * billet.euro;
+    }
+    if (reste > 0) {
+      return resultat.filter(b => b.quantityUsed > 0);
+    }
+    return resultat.filter(b => b.quantityUsed > 0);
   }
-
-  if (reste > 0) {
-    return null; // Pas possible de faire l'opération
-  }
-
-  // ❌ Ne touche pas à billetsDisponibles ici !
-  return resultat.filter(b => b.quantityUsed > 0);
-}
-
-
 }

@@ -54,7 +54,13 @@ Disposition en 3 zones :
    - **Panneaux joueurs** (`info-player`) : pour chaque joueur, pion + nom + solde total. Le panneau humain affiche un carrousel (Billets, Propriétés, Cartes communauté/chance). Les IA affichent leurs propriétés.
 
 ### Écran de fin
-- Composant `win-lose-card` avec visuels dédiés (win/lose).
+- Overlay de fin de partie avec message clair (victoire / défaite).
+- Victoire joueur : message de félicitations + visuel SVG lumineux.
+- Défaite (ordinateur gagne) : message sympathique + illustration SVG thématique.
+- Bouton **Rejouer / Play again** pour relancer une partie.
+
+### Langue
+- Bascule **EN/FR** dans le header (service de traduction léger, pipe `t`).
 
 ## 4. Composants & comportements UI
 - **Dés** (`doubledice`) : lancer déclenché par le joueur humain ou demandé par le service pour l'IA ; fin de lancer pilote la suite du tour.

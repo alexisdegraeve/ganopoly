@@ -1,23 +1,44 @@
 .game {
     display: flex;
-    margin-bottom: 5rem;
+    margin-bottom: 3rem;
+    justify-content: center;
 }
 
 .board-parent {
     display: flex;
     justify-content: center;
+    width: 100%;
 }
 
-.banknotes {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 1rem;
+.game-layout {
+    gap: 0.5rem;
+    align-items: flex-start;
+}
+
+.side-panel {
+    min-width: min(32rem, 100vw);
+    max-width: 38rem;
 }
 
 .newplayer {
     display: flex;
     justify-content: center;
     align-items: center;
+    min-height: calc(100vh - 10rem);
+    padding: 1rem 0 2rem;
+}
+
+.endgame-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 1200;
+    background: rgba(20, 10, 14, 0.55);
+    backdrop-filter: blur(4px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+    overflow-y: auto;
 }
 
 .overlay {
@@ -26,10 +47,15 @@
     left: 0;
     width: 100vw;
     height: 100vh;
-    background: rgba(0, 0, 0, 0.3);
-    /* semi-transparent pour indiquer l’attente */
+    background: rgba(34, 18, 23, 0.28);
     z-index: 1055;
     pointer-events: all;
-    /* bloque les clics */
-    cursor: not-allowed;
+    cursor: wait;
+}
+
+@media only screen and (max-width: 768px) {
+    .side-panel {
+        min-width: 100%;
+        max-width: 100%;
+    }
 }

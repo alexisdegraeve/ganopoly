@@ -17,6 +17,7 @@ export class Player {
   chanceCards: ccCard[] = [];
   //houses: HouseCard[] = [];
   solde = 1500;
+  bankrupt = false;
   // billets: Billet[] = [];
 }
 

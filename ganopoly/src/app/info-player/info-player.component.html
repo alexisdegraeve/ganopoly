@@ -1,94 +1,80 @@
-@if ((player | async); as player) {
-  <div class="card text-white bg-dark mb-3">
-    <div class="row g-0">
-      <div class="col-md-12 left-part" [style.border-left-color]="player?.playerColor">
-        <div class="pion">
-          <div [class]="player?.pawnShape?.toString()"></div>
-        </div>
-        <div class="detail-player">
-          <h5>{{ $safeNavigationMigration(player?.name) | uppercase }}</h5>
-          <span>Total: {{ playerTotal }} €</span>
+<div class="card text-white bg-dark mb-3 player-card" *ngIf="(player | async) as p">
+  <div class="row g-0">
+    <div class="col-md-12 left-part" [style.border-left-color]="p?.playerColor">
+      <div class="pion">
+        <div [class]="p?.pawnShape?.toString()"></div>
+      </div>
+      <div class="detail-player">
+        <h5>{{ p?.name | uppercase }}</h5>
+        <span class="player-total">{{ 'total' | t }}: {{ p?.solde }} €</span>
+        @if (p?.bankrupt) {
+          <span class="badge bankrupt-badge ms-2">{{ 'bankrupt' | t }}</span>
+        }
+      </div>
+    </div>
+
+    <div class="col-md-12" *ngIf="!isHuman">
+      <div class="detail-properties">
+        <div class="cards-ganopoly" *ngIf="mycards$ | async as mycards">
+          <gano-cards [cards]="mycards"></gano-cards>
         </div>
       </div>
-      @if (!isHuman) {
-        <div class="col-md-12">
-          <div class="detail-properties">
-            @if (mycards$ | async; as mycards) {
-              <div class="cards-ganopoly">
-                <gano-cards [cards]="mycards"></gano-cards>
-              </div>
-            }
+    </div>
+
+    <div class="col-md-12" *ngIf="isHuman">
+      <div class="card-body">
+        <div [id]="'carousel-' + p?.id" class="carousel slide" data-bs-ride="false">
+          <div class="carousel-indicators">
+            <button type="button" [attr.data-bs-target]="'#carousel-' + p?.id" data-bs-slide-to="0" class="active" aria-current="true" aria-label="Notes"></button>
+            <button type="button" [attr.data-bs-target]="'#carousel-' + p?.id" data-bs-slide-to="1" aria-label="Properties"></button>
+            <button type="button" [attr.data-bs-target]="'#carousel-' + p?.id" data-bs-slide-to="2" aria-label="Cards"></button>
           </div>
-        </div>
-      }
-      @if (isHuman) {
-        <div class="col-md-12">
-          <div class="card-body">
-            <div [id]="'carousel-' + $safeNavigationMigration(player?.name)" class="carousel slide" data-bs-ride="false">
-              <div class="carousel-indicators">
-                <button type="button" [attr.data-bs-target]="'#carousel-' + player?.name" data-bs-slide-to="0" class="active" aria-current="true" aria-label="Slide 1"></button>
-                <button type="button" [attr.data-bs-target]="'#carousel-' + player?.name" data-bs-slide-to="1" aria-label="Slide 2"></button>
-                <button type="button" [attr.data-bs-target]="'#carousel-' + player?.name" data-bs-slide-to="2" aria-label="Slide 3"></button>
-              </div>
-              <div class="carousel-inner">
-                <div class="carousel-item active">
-                  <div class="carousel-caption ">
-                    <h5 class="text-white">Notes</h5>
-                    <div class="billets">
-                      @for (billet of decomposerMontant(this.player?.value?.solde ?? 0); track billet) {
-                        @if (billet.quantityUsed  > 0) {
-                          <div class="d-flex flex-column">
-                            <div class="quantity">
-                              <span>x{{ billet.quantityUsed  }}</span>
-                            </div>
-                            <div class="billet-small-container">
-                              <gano-banknote [value]="billet.euro "></gano-banknote>
-                            </div>
-                          </div>
-                        }
-                      }
+          <div class="carousel-inner">
+            <div class="carousel-item active">
+              <div class="carousel-caption">
+                <h5 class="text-white section-title">{{ 'notes' | t }}</h5>
+                <div class="billets">
+                  <ng-container *ngFor="let billet of decomposerMontant(p?.solde ?? 0)">
+                    <div *ngIf="billet.quantityUsed > 0" class="d-flex flex-column align-items-center">
+                      <div class="quantity"><span>x{{ billet.quantityUsed }}</span></div>
+                      <div class="billet-small-container">
+                        <gano-banknote [value]="billet.euro"></gano-banknote>
+                      </div>
                     </div>
-                  </div>
-                </div>
-                <div class="carousel-item">
-                  <div class="carousel-caption">
-                    <h5>Properties</h5>
-                    @if (mycards$ | async; as mycards) {
-                      <div class="cards-ganopoly">
-                        <gano-cards [cards]="mycards"></gano-cards>
-                      </div>
-                    }
-                  </div>
-                </div>
-                <div class="carousel-item">
-                  <div class="carousel-caption">
-                    <h5>Community Cards / Chance Cards</h5>
-                    @for (communityCard of player?.communityCards; track communityCard) {
-                      <div class="cards-ganopoly">
-                        <gano-community-card [readOnly]=true [communityCard]="communityCard"></gano-community-card>
-                      </div>
-                    }
-                    @for (chanceCard of player?.chanceCards; track chanceCard) {
-                      <div class="cards-ganopoly">
-                        <gano-chance-card [readOnly]=true [chanceCard]="chanceCard"></gano-chance-card>
-                      </div>
-                    }
-                  </div>
+                  </ng-container>
                 </div>
               </div>
-              <button class="carousel-control-prev" type="button" [attr.data-bs-target]="'#carousel-' + player?.name" data-bs-slide="prev">
-                <span class="carousel-control-prev-icon" aria-hidden="true"></span>
-                <span class="visually-hidden">Previous</span>
-              </button>
-              <button class="carousel-control-next" type="button" [attr.data-bs-target]="'#carousel-' + player?.name" data-bs-slide="next">
-                <span class="carousel-control-next-icon" aria-hidden="true"></span>
-                <span class="visually-hidden">Next</span>
-              </button>
             </div>
-            <p class="ms-auto card-text "><small class="text-body-secondary ">Last updated 3 mins ago</small></p>
+            <div class="carousel-item">
+              <div class="carousel-caption">
+                <h5 class="section-title">{{ 'properties' | t }}</h5>
+                <div class="cards-ganopoly" *ngIf="mycards$ | async as mycards">
+                  <gano-cards [cards]="mycards"></gano-cards>
+                </div>
+              </div>
+            </div>
+            <div class="carousel-item">
+              <div class="carousel-caption">
+                <h5 class="section-title">{{ 'community_chance' | t }}</h5>
+                <div class="cards-ganopoly" *ngFor="let communityCard of p?.communityCards">
+                  <gano-community-card [readOnly]="true" [communityCard]="communityCard"></gano-community-card>
+                </div>
+                <div class="cards-ganopoly" *ngFor="let chanceCard of p?.chanceCards">
+                  <gano-chance-card [readOnly]="true" [chanceCard]="chanceCard"></gano-chance-card>
+                </div>
+              </div>
+            </div>
           </div>
+          <button class="carousel-control-prev" type="button" [attr.data-bs-target]="'#carousel-' + p?.id" data-bs-slide="prev">
+            <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+            <span class="visually-hidden">Previous</span>
+          </button>
+          <button class="carousel-control-next" type="button" [attr.data-bs-target]="'#carousel-' + p?.id" data-bs-slide="next">
+            <span class="carousel-control-next-icon" aria-hidden="true"></span>
+            <span class="visually-hidden">Next</span>
+          </button>
         </div>
-      }
+      </div>
     </div>
   </div>
-}
+</div>

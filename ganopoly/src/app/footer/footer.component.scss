@@ -1,17 +1,19 @@
 p {
-    font-size: 0.85rem;
-    color: #888;
+    font-size: 0.82rem;
+    color: rgba(255, 255, 255, 0.72);
     justify-content: center;
     align-items: center;
     display: flex;
+    margin: 0;
 }
 
 footer {
     position: fixed;
     bottom: 0;
     width: 100%;
-    background: #4c242f;
-    padding: 0.5rem;
+    background: linear-gradient(90deg, #3f1d27 0%, #4c242f 100%);
+    padding: 0.65rem 1rem;
     text-align: center;
     z-index: 1000;
+    border-top: 1px solid rgba(255,255,255,0.08);
 }

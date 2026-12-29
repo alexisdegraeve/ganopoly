@@ -4,41 +4,68 @@
     margin: 0;
     padding: 0;
     color: #fff;
-    height: 4rem;
+    height: 3.5rem;
     display: flex;
-    width: 12rem;
+    width: 11rem;
 }
 
-.btn-action {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    span {
-        font-size: 0.85rem;
-        margin-left: 0.25rem;
+.header-inner {
+    min-height: 4.25rem;
+}
+
+.header-btn {
+    color: #f8e9ec;
+    font-weight: 500;
+    border-radius: 0.75rem;
+    padding: 0.5rem 0.85rem;
+    &:hover {
+        background-color: rgba(243, 38, 77, 0.15);
+        color: #fff;
     }
 }
 
-.navbar {
-    padding: 0.25rem;
-    margin-bottom: 0.45rem;
-}
-
-// Couleur personnalisée inspirée du board
 .bg-custom {
-    background-color: #4c242f !important; // un peu plus sombre que #5A303C
-    color: #f8f9fa; // texte clair
-    border-color: #743848; // plus clair pour border
+    background: linear-gradient(90deg, #3f1d27 0%, #5A303C 55%, #6a3948 100%) !important;
+    color: #f8f9fa;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    box-shadow: 0 4px 18px rgba(0, 0, 0, 0.18);
 }
 
-// Bouton toggle plus visible sur fond sombre
-.navbar-toggler {
-    border: none;
-    outline: none;
-    box-shadow: none;
-    padding: 0.25rem 0.5rem;
-    i {
-        font-size: 1.25rem;
-        color: #f8f9fa;
+.lang-toggle {
+    background: rgba(255, 255, 255, 0.08);
+    color: rgba(255, 255, 255, 0.7);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    border-radius: 999px;
+    padding: 0.35rem 0.8rem;
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    backdrop-filter: blur(4px);
+    &:hover {
+        background: rgba(255, 255, 255, 0.14);
+        color: #fff;
+    }
+}
+
+.lang-sep {
+    margin: 0 0.25rem;
+    opacity: 0.5;
+}
+
+.active-lang {
+    color: #ff8fa3;
+}
+
+@media only screen and (max-width: 768px) {
+    .navbar-brand {
+        width: 8.5rem;
+        height: 3rem;
+    }
+    .btn-label {
+        display: none;
+    }
+    .header-btn {
+        padding: 0.5rem 0.65rem;
+        i { margin-right: 0 !important; }
     }
 }

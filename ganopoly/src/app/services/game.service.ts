@@ -48,6 +48,7 @@ export class GameService {
   public diceRollCompleted$ = new Subject<void>();
   private allCards: Card[] = [];
   private static playerNextId = 1;
+  private gameStatus$ = new BehaviorSubject<'playing' | 'won' | 'lost'>('playing');
 
 
   constructor(private httpClient: HttpClient) {
@@ -67,10 +68,10 @@ export class GameService {
   }
 
   async nextPlayerToPlay() {
-    console.log('Tour du joueur humain terminé.');
+    this.evaluateGameStatus();
+    if (this.isGameOver()) return;
     this.isHumanTurn$.next(false);
 
-    // Les 3 joueurs ordinateurs vont jouer l’un après l’autre
     const computerPlayers = [
       this.playerComputer1$,
       this.playerComputer2$,
@@ -78,37 +79,43 @@ export class GameService {
     ];
 
     for (const player$ of computerPlayers) {
-      this.playerToPlay$.next({ ...player$.value }); // Affiche le joueur courant
-      console.log(`Ordinateur ${player$.value.name} commence son tour...`);
+      if (this.isGameOver()) break;
+      if (player$.value.bankrupt) continue;
+      this.playerToPlay$.next({ ...player$.value });
+      await this.computerPlay(player$);
+    }
 
-      await this.computerPlay(player$); // attendre 10s
-
-      console.log(`Ordinateur ${player$.value.name} a terminé son tour.`);
-      // Tu peux ici appeler ta vraie fonction de tour (ex: move, acheter, etc.)
+    this.evaluateGameStatus();
+    if (this.isGameOver()) {
+      this.isHumanTurn$.next(false);
+      return;
     }
 
     // Retour au joueur humain
+    if (this.playerHuman$.value.bankrupt) {
+      this.evaluateGameStatus();
+      return;
+    }
     this.playerToPlay$.next({ ...this.playerHuman$.value });
-    console.log('Retour au joueur humain.');
     this.isHumanTurn$.next(true);
   }
 
   async computerPlay(player: BehaviorSubject<Player>) {
-    console.log('Ordinateur va lancer les dés...');
+    if (player.value.bankrupt || this.isGameOver()) return;
     this.requestDiceRoll$.next(true);
     await firstValueFrom(this.diceRollCompleted$);
     const current = structuredClone(player.value);
-    // const nextCase = 2; // communauté
-    // const nextCase = 7; // chance
-    // const nextCase = 30; // go to jail
-    // const nextCase = 21; // Red
-    const nextCase = current.currentCase + this.dice1 + this.dice2;
-    current.currentCase = nextCase < 40 ? nextCase : nextCase % 40;
-    player.next(current);
+    if (!current.jail) {
+      const rawNext = current.currentCase + this.dice1 + this.dice2;
+      const passedGo = rawNext >= 40;
+      current.currentCase = rawNext % 40;
+      if (passedGo && current.currentCase !== 0) {
+        current.solde += 200;
+      }
+      player.next(current);
+    }
     await this.sleep(500);
-
-    this.analyseGame(player);
-
+    await this.analyseGame(player);
     await this.sleep(500);
   }
 
@@ -146,8 +153,13 @@ export class GameService {
 
   updateCurrentCasePlayer(player: BehaviorSubject<Player>) {
     const currentPlayer = structuredClone(player.value);
-    const nextCase = (currentPlayer.currentCase + this.dice1 + this.dice2);
-    currentPlayer.currentCase = nextCase < 40 ? nextCase : nextCase % 40;
+    const rawNext = (currentPlayer.currentCase + this.dice1 + this.dice2);
+    const passedGo = rawNext >= 40;
+    currentPlayer.currentCase = rawNext % 40;
+    // Award +200 when passing GO (but not when landing exactly on GO, which is handled by startCase)
+    if (passedGo && currentPlayer.currentCase !== 0) {
+      currentPlayer.solde += 200;
+    }
     player.next(currentPlayer);
   }
 
@@ -188,33 +200,24 @@ export class GameService {
       communityCards: [],
       chanceCards: [],
       properties: props,
-      solde: 1500
-      // {index: 1, house: 0}, {index: 3,  house: 0},{index: 21, house: 0}, {index: 23,  house: 0}, {index: 24, house: 0}
-      //{index: 1, house: 3}, {index: 3,  house: 0}, {index: 6,  house: 5}],
-      //    billets: [
-      //     { euro: 1, quantity: 0, color: 'white' },
-      //     { euro: 5, quantity: 0, color: 'pink' },
-      //     { euro: 10, quantity: 0, color: 'cyan' },
-      //     { euro: 20, quantity: 0, color: 'green' },
-      //     { euro: 50, quantity: 0, color: 'purple' },
-      //     { euro: 100, quantity: 0, color: 'salmon' },
-      //     { euro: 500, quantity: 0, color: 'orange' },
-      //   ]
+      solde: 1500,
+      bankrupt: false,
     });
   }
 
   startGame(playerChange: { name: string, pawn: Pawn }): Observable<void> {
-    console.log('start game ');
-    console.log(name);
     this.usedFirstnames.clear();
+    this.resetGame();
+    // assign pawns to computers different from human
     this.getRandomPawn(playerChange.pawn);
+
     const current = structuredClone(this.playerHuman$.value);
-    current.name = playerChange.name;
+    current.name = playerChange.name?.trim() || 'Player';
     current.pawnShape = playerChange.pawn;
     this.playerHuman$.next(current);
     this.playerToPlay$.next(current);
-
-
+    this.gameStatus$.next('playing');
+    this.isHumanTurn$.next(true);
 
     return new Observable<void>((observer) => {
       forkJoin({
@@ -226,8 +229,6 @@ export class GameService {
         next: ({ chanceCards, communauteCards }) => {
           this.chanceCards = this.shuffleArray(chanceCards);
           this.communauteCards = this.shuffleArray(communauteCards);
-          console.log('Billets');
-          console.log('banque : ', JSON.parse(JSON.stringify(this.banque)));
           observer.next();
           observer.complete();
         },
@@ -237,6 +238,34 @@ export class GameService {
         },
       });
     });
+  }
+
+  resetGame() {
+    this.banque = { solde: 20480 };
+    this.dice1 = 0;
+    this.dice2 = 0;
+    Player.nextId = 1;
+    const make = (pawn: Pawn, color: string) => ({
+      id: Player.nextId++,
+      name: this.getRandomFirstname(),
+      pawnShape: pawn,
+      playerColor: color,
+      currentCase: 0,
+      jail: false,
+      jailDice: 0,
+      communityCards: [],
+      chanceCards: [],
+      properties: [],
+      solde: 1500,
+      bankrupt: false,
+    } as Player);
+    this.playerHuman$.next(make(Pawn.trident, '#FF0000'));
+    this.playerComputer1$.next(make(Pawn.honey, '#F4D35E'));
+    this.playerComputer2$.next(make(Pawn.ax, '#4ABDAC'));
+    this.playerComputer3$.next(make(Pawn.lotus, '#FF6F59'));
+    this.isHumanTurn$.next(true);
+    this.requestDiceRoll$.next(false);
+    this.gameStatus$.next('playing');
   }
 
   throwDice() {
@@ -261,13 +290,20 @@ export class GameService {
     source: BehaviorSubject<Player>,
     cible: BehaviorSubject<Player>
   ): Promise<boolean> {
+    if (source.value.bankrupt || cible.value.bankrupt) return false;
     const sourceMod = structuredClone(source.value);
     const cibleMode = structuredClone(cible.value);
 
-    // Vérifier que le joueur a assez d'argent au total
     const totalArgent = source.value.solde;
     if (totalArgent < montant) {
-      console.warn(`${source.value.name} n'a pas assez d'argent pour payer ${montant}`);
+      // bankrupt: give remaining money to creditor
+      cibleMode.solde = cibleMode.solde + Math.max(0, sourceMod.solde);
+      sourceMod.solde = 0;
+      sourceMod.bankrupt = true;
+      sourceMod.properties = [];
+      source.next(sourceMod);
+      cible.next(cibleMode);
+      this.evaluateGameStatus();
       return false;
     } else {
       sourceMod.solde = sourceMod.solde - montant;
@@ -420,6 +456,31 @@ export class GameService {
     this.requestDiceRoll$.next(false);
   }
 
+  get GameStatus$() {
+    return this.gameStatus$.asObservable();
+  }
+
+  evaluateGameStatus() {
+    const human = this.playerHuman$.value;
+    const computers = [this.playerComputer1$.value, this.playerComputer2$.value, this.playerComputer3$.value];
+    if (human.bankrupt || human.solde <= 0 && human.bankrupt) {
+      this.gameStatus$.next('lost');
+      return;
+    }
+    const allComputersBankrupt = computers.every(c => c.bankrupt);
+    if (allComputersBankrupt) {
+      this.gameStatus$.next('won');
+      return;
+    }
+    if (human.bankrupt) {
+      this.gameStatus$.next('lost');
+    }
+  }
+
+  private isGameOver(): boolean {
+    return this.gameStatus$.value !== 'playing';
+  }
+
 
 
   get PlayerToPlay(): BehaviorSubject<Player> {
@@ -522,9 +583,7 @@ export class GameService {
 
 
   async payToBank(montant: number, player: BehaviorSubject<Player>): Promise<Boolean> {
-    console.log('pay to bank');
     let srcPlayer = structuredClone(player.value);
-    // let dstBanque = structuredClone(this.banque);
 
     if (srcPlayer.solde >= montant) {
       srcPlayer.solde = srcPlayer.solde - montant;
@@ -532,7 +591,13 @@ export class GameService {
       player.next(srcPlayer);
       return true;
     } else {
-      console.warn('Le joueur ne peut pas payer le montant demandé');
+      // simple bankruptcy: pay what's left then bankrupt
+      this.banque.solde = this.banque.solde + Math.max(0, srcPlayer.solde);
+      srcPlayer.solde = 0;
+      srcPlayer.bankrupt = true;
+      srcPlayer.properties = [];
+      player.next(srcPlayer);
+      this.evaluateGameStatus();
       return false;
     }
   }
@@ -637,20 +702,14 @@ export class GameService {
     }
 
     if ([CardType.immobilier, CardType.elec, CardType.gare, CardType.eaux].includes(card.type)) {
-      console.log("⏳ Étape 1 : Vérifie si la carte appartient à un joueur...");
       let canBuyHouse = await this.checkBuyHouse(player);
-      console.log("⏳ Étape 3 : Décide s’il veut acheter la propriété...");
       if (canBuyHouse) {
-        await this.computerBuyHouse(player);
-
-
+        const reserve = 150;
+        if (player.value.solde - card.prix >= reserve) {
+          await this.computerBuyHouse(player);
+        }
       } else {
-        // S'il a  au moins 200 eur
-        // S'il est propriétaire et s'il a toute les maisons de cette couleur oui
-        // alors random 1 j'achete une maison ou j'achete pas
-
-        if (player.value.solde > 200) {
-          console.log('achete maison ');
+        if (player.value.solde > 250) {
           const colorCheckers: Record<string, (player: BehaviorSubject<Player>) => boolean> = {
             Red: this.checkSerieRed.bind(this),
             Orange: this.checkSerieOrange.bind(this),
@@ -660,20 +719,12 @@ export class GameService {
             Blue: this.checkSerieBlue.bind(this),
             Yellow: this.checkSerieYellow.bind(this),
             DeepPink: this.checkSeriePink.bind(this),
-            // Ajoute ici les autres couleurs si besoin
           };
-
-          console.log('card : ', card);
-          console.log('card color:  : ', card.color);
           const checker = colorCheckers[card.color];
-          console.log('checker : ', checker);
-          if (checker && checker(player)) {
-            console.log(player.value.name, 'has got all cards', card.color);
-            this.buyHouse(player, card.color)
+          if (checker && checker(player) && Math.random() < 0.5) {
+            await this.buyHouse(player, card.color);
           }
-
         }
-
       }
     }
   }
@@ -746,14 +797,10 @@ checkOwnerCardAndPay(card: Card): boolean {
 
   checkPlayerIsOwnerAndPay(playerSrc: BehaviorSubject<Player>, playerDest: BehaviorSubject<Player>, cellNb: number): boolean {
     const ownedProperty = playerDest.value.properties.find(p => p.index === cellNb);
-    // console.log('ownedProperty', ownedProperty);
-    //  console.log('playerSrc ', playerSrc.value);
-    //  console.log('playerDest ', playerDest.value);
-    // console.log('cellNb ', cellNb);
 
     if (ownedProperty) {
       if (playerSrc.value.id !== playerDest.value.id) {
-        this.payRentPlayer(playerSrc, this.playerHuman$, ownedProperty);
+        this.payRentPlayer(playerSrc, playerDest, ownedProperty);
       }
       return false;
     }

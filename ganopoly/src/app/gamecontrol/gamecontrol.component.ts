@@ -10,10 +10,11 @@ import { CardsComponent } from '../cards/cards.component';
 import { CommunityCardComponent } from "../community-card/community-card.component";
 import { ChanceCardComponent } from '../chance-card/chance-card.component';
 import { ccCard, CommunityType } from '../models/ccCard';
+import { TranslatePipe } from '../pipes/translate.pipe';
 
 @Component({
   selector: 'gano-gamecontrol',
-  imports: [CommonModule, DoublediceComponent, CellComponent, CardsComponent, CommunityCardComponent, ChanceCardComponent],
+  imports: [CommonModule, DoublediceComponent, CellComponent, CardsComponent, CommunityCardComponent, ChanceCardComponent, TranslatePipe],
   templateUrl: './gamecontrol.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './gamecontrol.component.scss'

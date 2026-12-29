@@ -1,44 +1,83 @@
-.card {
-    width: 40rem;
-    margin-left: auto;
-    margin-right: auto;
+.result-card {
+    width: min(42rem, calc(100vw - 2rem));
+    margin: 1rem auto;
 }
 
-.win-lose-container {
-    display: flex;
-    justify-content: center;
-    align-items: center;
+.result-inner {
+    border-radius: 1.5rem;
+    padding: 2rem 1.5rem;
+    text-align: center;
+    color: #fff;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    backdrop-filter: blur(6px);
 }
 
-.win {
-    border-radius: 0.5rem;
-    height: 28rem;
-    margin: 0.25rem;
-    background-image: url("/img/ganopoly_win.png");
-    background-size: contain;
-    background-repeat: no-repeat;
-    background-position: center;
+.win-state {
+    background: radial-gradient(circle at top, #6b3f52 0%, #3d1f2a 45%, #241217 100%);
 }
 
-.lose {
-    border-radius: 0.5rem;
-    height: 28rem;
-    margin: 0.25rem;
-    background-image: url("/img/ganopoly_lose.png");
-    background-size: contain;
-    background-repeat: no-repeat;
-    background-position: center;
+.lose-state {
+    background: radial-gradient(circle at top, #5a3140 0%, #341b24 45%, #1f1216 100%);
+}
+
+.result-badge {
+    display: inline-block;
+    padding: 0.35rem 0.9rem;
+    border-radius: 999px;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    margin-bottom: 1rem;
+}
+
+.win-badge {
+    background: rgba(255, 216, 138, 0.14);
+    color: #ffd88a;
+    border: 1px solid rgba(255, 216, 138, 0.28);
+}
+
+.lose-badge {
+    background: rgba(240, 183, 196, 0.12);
+    color: #f0b7c4;
+    border: 1px solid rgba(240, 183, 196, 0.24);
+}
+
+.result-art {
+    max-width: 22rem;
+    margin: 0 auto 0.5rem;
+    svg {
+        width: 100%;
+        height: auto;
+        display: block;
+    }
+}
+
+.result-title {
+    font-size: 2rem;
+    font-weight: 800;
+    margin: 0.5rem 0 0.5rem;
+}
+
+.result-message {
+    color: rgba(255, 255, 255, 0.8);
+    font-size: 1.05rem;
+    max-width: 28rem;
+    margin: 0 auto 1.25rem;
+    line-height: 1.6;
+}
+
+.play-again-btn {
+    border-radius: 0.85rem;
+    padding: 0.75rem 1.4rem;
+    font-weight: 700;
+    min-width: 11rem;
 }
 
 @keyframes flipInHorizontal {
-    from {
-        transform: rotateY(90deg);
-        opacity: 0;
-    }
-    to {
-        transform: rotateY(0deg);
-        opacity: 1;
-    }
+    from { transform: rotateY(90deg); opacity: 0; }
+    to { transform: rotateY(0deg); opacity: 1; }
 }
 
 .flip-in {
@@ -47,16 +86,7 @@
 }
 
 @media only screen and (max-width: 768px) {
-    .card-header {
-        height: 8rem;
-    }
-    .card {
-        width: auto;
-        max-width: auto;
-        margin: 1rem;
-        .win,
-        .lose {
-            height: 15rem;
-        }
-    }
+    .result-inner { padding: 1.5rem 1rem; }
+    .result-title { font-size: 1.6rem; }
+    .result-art { max-width: 16rem; }
 }
