@@ -1,11 +1,11 @@
-import { CommonModule } from '@angular/common';
+
 import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Pawn } from '../models/pawn';
 
 @Component({
   selector: 'gano-human-player',
-  imports: [CommonModule, FormsModule],
+  imports: [FormsModule],
   templateUrl: './human-player.component.html',
   styleUrl: './human-player.component.scss'
 })

@@ -1,9 +1,9 @@
-import { CommonModule } from '@angular/common';
+
 import { Component, Input } from '@angular/core';
 
 @Component({
   selector: 'gano-dice',
-  imports: [CommonModule],
+  imports: [],
   templateUrl: './dice.component.html',
   styleUrl: './dice.component.scss',
 })

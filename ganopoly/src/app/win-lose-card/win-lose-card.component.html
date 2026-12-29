@@ -1,7 +1,11 @@
-<div *ngIf="isWin" class="flip-in card">
+@if (isWin) {
+  <div class="flip-in card">
     <div class="win "></div>
-</div>
+  </div>
+}
 
-<div *ngIf="isLose" class="flip-in card">
+@if (isLose) {
+  <div class="flip-in card">
     <div class="lose "></div>
-</div>
+  </div>
+}

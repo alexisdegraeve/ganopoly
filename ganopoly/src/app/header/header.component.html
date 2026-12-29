@@ -1,25 +1,29 @@
 <nav class="navbar navbar-expand-lg bg-custom border-bottom" data-bs-theme="dark">
-    <div class="container-fluid">
-        <div class="d-flex">
-            <a class="navbar-brand me-3" href="#">
-                <div class="logo-ganopoly"></div>
-            </a>
+  <div class="container-fluid">
+    <div class="d-flex">
+      <a class="navbar-brand me-3" href="#">
+        <div class="logo-ganopoly"></div>
+      </a>
 
 
 
-            <!-- Main buttons -->
-            <div class="d-flex gap-2" [style.visibility]="!isStartGame ? 'hidden' : 'visible'">
-                <button *ngIf="isStartGame" class="btn btn-outline-primary border-0" (click)="newGame()">
-        <i class="fa-solid fa-stop me-2 "></i>
-        <span>Stop</span>
-      </button>
+      <!-- Main buttons -->
+      <div class="d-flex gap-2" [style.visibility]="!isStartGame ? 'hidden' : 'visible'">
+        @if (isStartGame) {
+          <button class="btn btn-outline-primary border-0" (click)="newGame()">
+            <i class="fa-solid fa-stop me-2 "></i>
+            <span>Stop</span>
+          </button>
+        }
 
-                <button class="btn btn-outline-primary border-0" *ngIf="boardVisible" (click)="rotate()" type="button">
-          <i class="fa-solid fa-rotate-right me-2"></i>
-          <span>Rotate</span>
-        </button>
+        @if (boardVisible) {
+          <button class="btn btn-outline-primary border-0" (click)="rotate()" type="button">
+            <i class="fa-solid fa-rotate-right me-2"></i>
+            <span>Rotate</span>
+          </button>
+        }
 
-            </div>
-        </div>
+      </div>
     </div>
+  </div>
 </nav>

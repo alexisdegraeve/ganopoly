@@ -1,11 +1,11 @@
 import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { DiceComponent } from "../dice/dice.component";
-import { CommonModule } from '@angular/common';
+
 import { GameService } from '../services/game.service';
 
 @Component({
   selector: 'gano-doubledice',
-  imports: [DiceComponent, CommonModule],
+  imports: [DiceComponent],
   templateUrl: './doubledice.component.html',
   styleUrl: './doubledice.component.scss'
 })
