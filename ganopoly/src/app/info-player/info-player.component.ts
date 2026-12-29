@@ -1,5 +1,5 @@
 import { Billet } from './../models/billet';
-import { Component, Input, OnInit } from '@angular/core';
+import { Component, Input, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { Player } from '../models/player';
 import { CommonModule } from '@angular/common';
 import { BanknoteComponent } from '../banknote/banknote.component';
@@ -15,6 +15,7 @@ import { ChanceCardComponent } from '../chance-card/chance-card.component';
   selector: 'gano-info-player',
   imports: [CommonModule, BanknoteComponent, CardsComponent, CommunityCardComponent, ChanceCardComponent],
   templateUrl: './info-player.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './info-player.component.scss'
 })
 export class InfoPlayerComponent implements OnInit {

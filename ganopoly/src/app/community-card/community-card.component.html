@@ -10,7 +10,7 @@
         <div class="community-inside-card-border  community-card-back">
             <div class="community-inside-back-card">
                 <h4>caisse de communauté</h4>
-                <p [innerHTML]="communityCard?.text"></p>
+                <p [innerHTML]="$safeNavigationMigration(communityCard?.text)"></p>
             </div>
         </div>
     </div>

@@ -1,11 +1,12 @@
 import { CommonModule } from '@angular/common';
-import { Component, Input } from '@angular/core';
+import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
 import { CardType } from '../models/card';
 
 @Component({
   selector: 'gano-property-card',
   imports: [CommonModule],
   templateUrl: './property-card.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './property-card.component.scss'
 })
 export class PropertyCardComponent {

@@ -1,9 +1,10 @@
-import { Component, Input } from '@angular/core';
+import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
 
 @Component({
   selector: 'gano-banknote',
   imports: [],
   templateUrl: './banknote.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './banknote.component.scss'
 })
 export class BanknoteComponent {

@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, Input } from '@angular/core';
+import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
 import { CardType } from '../models/card';
 import { Player } from '../models/player';
 import { GameService } from '../services/game.service';
@@ -8,6 +8,7 @@ import { GameService } from '../services/game.service';
   selector: 'gano-cell',
   imports: [CommonModule],
   templateUrl: './cell.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './cell.component.scss'
 })
 export class CellComponent {

@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, OnDestroy, Output } from '@angular/core';
+import { Component, EventEmitter, Input, OnDestroy, Output, ChangeDetectionStrategy } from '@angular/core';
 import { CellComponent } from "../cell/cell.component";
 import { CommonModule } from '@angular/common';
 import { GameService } from '../services/game.service';
@@ -20,6 +20,7 @@ interface BoardData {
   selector: 'gano-board',
   imports: [CellComponent, CommonModule, ChanceCardComponent, CommunityCardComponent, CommonModule],
   templateUrl: './board.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './board.component.scss'
 })
 export class BoardComponent implements OnDestroy {

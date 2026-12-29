@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { GameService } from '../services/game.service';
 import { BoardComponent } from "../board/board.component";
 import { CommonModule } from '@angular/common';
@@ -19,6 +19,7 @@ import { WinLoseCardComponent } from "../win-lose-card/win-lose-card.component";
   selector: 'gano-game',
   imports: [BoardComponent, FooterComponent, CommonModule, HumanPlayerComponent, InfoPlayerComponent, GamecontrolComponent, HeaderComponent, WinLoseCardComponent],
   templateUrl: './game.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './game.component.scss'
 })
 export class GameComponent {

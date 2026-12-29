@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { Component, EventEmitter, Input, Output, ChangeDetectionStrategy } from '@angular/core';
 import { DiceComponent } from "../dice/dice.component";
 
 import { GameService } from '../services/game.service';
@@ -7,6 +7,7 @@ import { GameService } from '../services/game.service';
   selector: 'gano-doubledice',
   imports: [DiceComponent],
   templateUrl: './doubledice.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './doubledice.component.scss'
 })
 export class DoublediceComponent {

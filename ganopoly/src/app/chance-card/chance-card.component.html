@@ -10,7 +10,7 @@
         <div class="chance-inside-card-border  chance-card-back">
             <div class="chance-inside-back-card">
                 <h4>Chance</h4>
-                <p [innerHTML]="chanceCard?.text"></p>
+                <p [innerHTML]="$safeNavigationMigration(chanceCard?.text)"></p>
             </div>
         </div>
     </div>

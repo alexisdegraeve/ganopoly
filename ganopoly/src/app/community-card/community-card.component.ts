@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { Component, EventEmitter, Input, Output, ChangeDetectionStrategy } from '@angular/core';
 import { ccCard } from '../models/ccCard';
 import { GameService } from '../services/game.service';
 
@@ -6,6 +6,7 @@ import { GameService } from '../services/game.service';
   selector: 'gano-community-card',
   imports: [],
   templateUrl: './community-card.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './community-card.component.scss'
 })
 export class CommunityCardComponent {

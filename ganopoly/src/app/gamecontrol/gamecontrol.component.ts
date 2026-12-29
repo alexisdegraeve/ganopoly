@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, ViewChild } from '@angular/core';
+import { Component, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { DoublediceComponent } from "../doubledice/doubledice.component";
 import { GameService } from '../services/game.service';
 import { BehaviorSubject, firstValueFrom, map, Observable } from 'rxjs';
@@ -15,6 +15,7 @@ import { ccCard, CommunityType } from '../models/ccCard';
   selector: 'gano-gamecontrol',
   imports: [CommonModule, DoublediceComponent, CellComponent, CardsComponent, CommunityCardComponent, ChanceCardComponent],
   templateUrl: './gamecontrol.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './gamecontrol.component.scss'
 })
 export class GamecontrolComponent {
